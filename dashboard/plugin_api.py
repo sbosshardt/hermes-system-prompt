@@ -42,7 +42,14 @@ def _module(name: str):
     module = importlib.util.module_from_spec(spec)
     module.__package__ = _PKG
     sys.modules[full] = module
-    spec.loader.exec_module(module)
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        # Never leave a half-initialized module cached: a later request would
+        # get it back from sys.modules and fail with a confusing AttributeError
+        # instead of re-running the import.
+        sys.modules.pop(full, None)
+        raise
     return module
 
 

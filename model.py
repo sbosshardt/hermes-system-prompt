@@ -11,9 +11,55 @@ import re
 from pathlib import Path
 from typing import Any
 
-import yaml
 
-from rewrite import SECTION_IDS
+def _yaml_backend():
+    """A PyYAML-compatible ``safe_load``/``safe_dump`` pair.
+
+    Prefer PyYAML when it is installed; otherwise fall back to ruamel.yaml, the
+    only YAML library the Hermes runtime ships (Hermes has no PyYAML), so this
+    module loads both standalone and inside the Hermes plugin host.
+    """
+    try:
+        import yaml as pyyaml
+
+        return pyyaml
+    except ModuleNotFoundError:
+        pass
+
+    import io
+
+    from ruamel.yaml import YAML
+
+    class _RuamelSafe:
+        @staticmethod
+        def safe_load(stream: Any) -> Any:
+            return YAML(typ="safe").load(stream)
+
+        @staticmethod
+        def safe_dump(data: Any, stream: Any = None, *, sort_keys: bool = True,
+                      allow_unicode: bool = True, default_flow_style: bool = False,
+                      **_ignored: Any) -> Any:
+            emitter = YAML(typ="safe")
+            emitter.default_flow_style = default_flow_style
+            emitter.allow_unicode = allow_unicode
+            # Instance attribute ruamel's type stubs don't declare; set dynamically.
+            setattr(emitter, "sort_base_mapping_type_on_output", sort_keys)
+            if stream is None:
+                buffer = io.StringIO()
+                emitter.dump(data, buffer)
+                return buffer.getvalue()
+            emitter.dump(data, stream)
+            return None
+
+    return _RuamelSafe
+
+
+yaml = _yaml_backend()
+
+if __package__:  # loaded as part of this plugin's package (Hermes plugin host / dashboard API)
+    from .rewrite import SECTION_IDS
+else:  # loaded as a top-level module (standalone tests)
+    from rewrite import SECTION_IDS
 
 _ROOT = Path(__file__).resolve().parent
 _PRESETS = _ROOT / "presets"
