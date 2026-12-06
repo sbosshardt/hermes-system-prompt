@@ -1,0 +1,16 @@
+name: hermes-system-prompt
+version: 1.0.0
+description: Rewrite the outgoing system prompt from a preset you edit. Installing and enabling does not change the prompt.
+author: sbosshardt
+license: MIT
+config_schema:
+  active:
+    type: str
+    default: ""
+    label: Active preset
+    description: Name of the preset to apply. Leave this empty to send Hermes's prompt unchanged. Choose the preset on the System prompt page or with hermes system-prompt preset use.
+  diagnostics:
+    type: bool
+    default: true
+    label: Diagnostics
+    description: Log once per session which preset was applied and how many characters changed. The prompt itself is not logged.

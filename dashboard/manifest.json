@@ -1,0 +1,13 @@
+{
+  "name": "hermes-system-prompt",
+  "label": "System prompt",
+  "description": "Choose and edit the preset that rewrites the system prompt. Installing the plugin does not change the prompt.",
+  "icon": "FileText",
+  "version": "1.0.0",
+  "tab": {
+    "path": "/system-prompt",
+    "position": "after:skills"
+  },
+  "entry": "dist/index.js",
+  "api": "plugin_api.py"
+}

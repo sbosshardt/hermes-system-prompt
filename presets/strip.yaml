@@ -1,0 +1,16 @@
+template: strip
+policy: ""
+sections:
+  execution_discipline:
+    action: drop
+  skills_instruction:
+    action: keep
+  task_completion:
+    action: drop
+  tool_use_enforcement:
+    action: drop
+  parallel_tool_calls:
+    action: keep
+  hermes_help:
+    action: drop
+edits: []
